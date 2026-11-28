@@ -1,0 +1,49 @@
+# 回合结束弹窗 / dsh-toast-notify
+
+DSH 插件：在**回合真正结束**时弹一条 Windows 系统通知，方便切走的人回来。
+
+它等的是宿主发出的 `turn/end` 会话事件——此时答复已经落盘并渲染完成，所以弹窗和正文同步，不会出现「通知来了但窗口还在思考」。这是它和「在工具调用里直接弹窗」的根本区别：后者必然早于正文，靠延迟参数猜不准（实测漂移 8～60 秒）。
+
+## 行为
+
+- 监听 `session/event`，只处理三种事件：`turn/start`（记开始时间）、`tool/result`（计数）、`turn/end`（触发弹窗）。
+- 有工具调用的回合 → 标题 `✅ 任务完成`；纯对话回合 → `💬 回复好了`。
+- 正文 = `用时 N 秒 · K 次工具调用`。
+- 子会话（`session.header.origin === 'subagent'`）不弹。
+- 弹窗由分离子进程完成，插件本身不阻塞、不向回合抛错；失败只写 `console.error`。
+
+## 前置条件
+
+1. **Windows**：toast 走 PowerShell 5.1 的 `Windows.UI.Notifications`（pwsh 7 没有 WinRT 投影）。
+2. 一个弹窗脚本 `notify.ps1`，插件通过 `scriptPath` 调用它。本仓库不含该脚本（它属于机器的本地配置），可自备任意脚本，只要接受 `-Title` `-Body` 参数。
+
+## 安装
+
+把本目录放到任意位置，然后从 `file:` spec 装进 profile（在 DSH 里让 agent 调 `plugin_manager`，`action: install_bundle`，`target: file:/absolute/path/to/dsh-toast-notify`）。
+
+装完**必须重启 DSH**——`applied` / `active` 只代表 profile 配置已写入，运行中的会话不会热加载新装的 bundle（实测：装完后的回合 `turn/end` 零触发）。
+
+装好后在 `~/.dsh/profiles/<profile>/package.json` 的 `dsh.profile.bundles` 里能看到 `@local/dsh-toast-notify`。
+
+## 配置
+
+改 `cordis.patch.yml` 里插件行的 `config`：
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `enabled` | `true` | `false` 只记录不弹 |
+| `scriptPath` | `%USERPROFILE%\.dsh\bin\notify.ps1` | 弹窗脚本路径 |
+| `powershellPath` | `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` | 必须是 5.1 |
+| `minSeconds` | `0` | 短于该秒数的回合不弹，用来压掉快速问答 |
+| `silent` | `false` | 静音弹窗 |
+
+## 已知限制
+
+- 安装或更新后需重启 DSH 才加载（运行中会话不热加载）。
+- 从不发 `turn/end` 的会话类型（部分 agentic/harness 会话）不会触发。
+- 用户手动中断的回合也会收到 `turn/end`，因此可能弹出一条「完成」——文案不准确，但补一次通知比漏一次划算。
+- 来源名与图标由 `notify.ps1` 使用的 AppUserModelID 决定，插件不参与外观。
+
+## 许可
+
+MIT

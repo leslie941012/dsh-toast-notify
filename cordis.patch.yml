@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-toast-notify
+      name: '@local/dsh-toast-notify'
+      config: {}

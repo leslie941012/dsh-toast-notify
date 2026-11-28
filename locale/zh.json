@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "回合结束弹窗",
+    "description": "在回合真正结束时弹一条 Windows 系统通知，正文带本轮耗时和工具调用次数。它等的是 turn/end 事件，所以弹出来时答复已经渲染完毕，不会出现「弹窗来了但还在思考」的情况。仅 Windows 可用，需要 C:\\Users\\leslie\\.dsh\\bin\\notify.ps1（Windows PowerShell 5.1）。",
+    "detail": "docs/DETAIL.md"
+  }
+}

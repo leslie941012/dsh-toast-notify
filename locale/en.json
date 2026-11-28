@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Turn-end toast",
+    "description": "Pops a Windows toast notification the moment an agent turn ends, with the turn duration and how many tools it used. Unlike a toast fired from a tool call, it lands after the answer has already been rendered. Windows only; needs notify.ps1 under Windows PowerShell 5.1.",
+    "detail": "docs/DETAIL.md"
+  }
+}
