@@ -14,21 +14,18 @@ DSH 插件：在**回合真正结束**时弹一条 Windows 系统通知，方便
 
 ## 前置条件
 
-1. **Windows**：toast 走 PowerShell 5.1 的 `Windows.UI.Notifications`（pwsh 7 没有 WinRT 投影）。
-2. 一个弹窗脚本，插件通过 `scriptPath` 调用它，默认 `%USERPROFILE%\.dsh\bin\notify.ps1`。
+1. **Windows**：toast 走 PowerShell 5.1 的 `Windows.UI.Notifications`。pwsh 7 没有 WinRT 投影，会在加载类型时失败；非 Windows 平台上插件直接 no-op。
+2. **不需要额外准备**：弹窗脚本随包附带（`examples/notify.ps1`），装完就能弹。
 
-   仓库里的 [`examples/notify.ps1`](examples/notify.ps1) 就是一份可用实现，直接复制到默认位置即可：
-
-   ```powershell
-   New-Item -ItemType Directory -Force "$env:USERPROFILE\.dsh\bin" | Out-Null
-   Copy-Item .\examples\notify.ps1 "$env:USERPROFILE\.dsh\bin\notify.ps1"
-   ```
-
-   自备脚本也完全可以，只要接受 `-Title` / `-Body` / `-Silent`，退出码 0 表示已弹出。
+   脚本解析顺序：配置里的 `scriptPath` → `%USERPROFILE%\.dsh\bin\notify.ps1`（机器级覆盖，存在才用）→ 包内自带的那份。想换名字、图标或静音策略，把改过的脚本放到 `%USERPROFILE%\.dsh\bin\notify.ps1` 即可，优先级高于自带版本。自备脚本只要接受 `-Title` / `-Body` / `-Silent`，退出码 0 表示已弹出。
 
 ## 安装
 
-把本目录放到任意位置，然后从 `file:` spec 装进 profile（在 DSH 里让 agent 调 `plugin_manager`，`action: install_bundle`，`target: file:/absolute/path/to/dsh-toast-notify`）。
+```powershell
+git clone https://github.com/leslie941012/dsh-toast-notify.git
+```
+
+然后在 DSH 里让 agent 调 `plugin_manager`：`action: install_bundle`，`target: file:/绝对路径/dsh-toast-notify`。也可以 `npm pack` 出 tgz 再装同一个 spec。
 
 装完**必须重启 DSH**——`applied` / `active` 只代表 profile 配置已写入，运行中的会话不会热加载新装的 bundle（实测：装完后的回合 `turn/end` 零触发）。
 

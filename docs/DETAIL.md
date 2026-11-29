@@ -23,7 +23,7 @@
 | 键 | 默认 | 说明 |
 |---|---|---|
 | `enabled` | `true` | `false` 只记录不弹 |
-| `scriptPath` | `C:\Users\leslie\.dsh\bin\notify.ps1` | 弹窗脚本 |
+| `scriptPath` | 见下 | 弹窗脚本；留空时按 `%USERPROFILE%\.dsh\bin\notify.ps1` → 包内 `examples/notify.ps1` 的顺序解析 |
 | `powershellPath` | `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` | 必须是 5.1，pwsh 7 没有 WinRT toast 投影 |
 | `minSeconds` | `0` | 短于该秒数的回合不弹，用来压掉快速问答 |
 | `silent` | `false` | 静音弹窗 |
