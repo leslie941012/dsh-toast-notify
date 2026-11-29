@@ -48,7 +48,7 @@ git clone https://github.com/leslie941012/dsh-toast-notify.git
 - 安装或更新后需重启 DSH 才加载（运行中会话不热加载）。
 - 从不发 `turn/end` 的会话类型（部分 agentic/harness 会话）不会触发。
 - 用户手动中断的回合也会收到 `turn/end`，因此可能弹出一条「完成」——文案不准确，但补一次通知比漏一次划算。
-- 来源名与图标由 `notify.ps1` 使用的 AppUserModelID 决定，插件不参与外观。
+- 来源名与图标由脚本里的 AppUserModelID 决定，插件不参与外观。默认值指向 Windows PowerShell，所以通知显示成「Windows PowerShell」。想显示成某个已安装应用（比如 DSH 桌面端）的名字和图标，复制一份脚本改掉 `$Aumid`，再把 `scriptPath` 指过去即可。
 
 ## 许可
 
