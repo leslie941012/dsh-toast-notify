@@ -19,9 +19,11 @@
  */
 
 import { spawn } from 'node:child_process'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 
-const DEFAULT_POWERSHELL = 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe'
-const DEFAULT_SCRIPT = 'C:\\Users\\leslie\\.dsh\\bin\\notify.ps1'
+const DEFAULT_POWERSHELL = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
+const DEFAULT_SCRIPT = join(homedir(), '.dsh', 'bin', 'notify.ps1')
 
 export const name = 'dsh-toast-notify'
 

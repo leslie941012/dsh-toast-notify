@@ -15,7 +15,16 @@ DSH 插件：在**回合真正结束**时弹一条 Windows 系统通知，方便
 ## 前置条件
 
 1. **Windows**：toast 走 PowerShell 5.1 的 `Windows.UI.Notifications`（pwsh 7 没有 WinRT 投影）。
-2. 一个弹窗脚本 `notify.ps1`，插件通过 `scriptPath` 调用它。本仓库不含该脚本（它属于机器的本地配置），可自备任意脚本，只要接受 `-Title` `-Body` 参数。
+2. 一个弹窗脚本，插件通过 `scriptPath` 调用它，默认 `%USERPROFILE%\.dsh\bin\notify.ps1`。
+
+   仓库里的 [`examples/notify.ps1`](examples/notify.ps1) 就是一份可用实现，直接复制到默认位置即可：
+
+   ```powershell
+   New-Item -ItemType Directory -Force "$env:USERPROFILE\.dsh\bin" | Out-Null
+   Copy-Item .\examples\notify.ps1 "$env:USERPROFILE\.dsh\bin\notify.ps1"
+   ```
+
+   自备脚本也完全可以，只要接受 `-Title` / `-Body` / `-Silent`，退出码 0 表示已弹出。
 
 ## 安装
 
@@ -32,8 +41,8 @@ DSH 插件：在**回合真正结束**时弹一条 Windows 系统通知，方便
 | 键 | 默认 | 说明 |
 |---|---|---|
 | `enabled` | `true` | `false` 只记录不弹 |
-| `scriptPath` | `%USERPROFILE%\.dsh\bin\notify.ps1` | 弹窗脚本路径 |
-| `powershellPath` | `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` | 必须是 5.1 |
+| `scriptPath` | `~/.dsh/bin/notify.ps1`（按 `os.homedir()` 解析） | 弹窗脚本路径 |
+| `powershellPath` | `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` | 必须是 5.1（pwsh 7 无 WinRT 投影） |
 | `minSeconds` | `0` | 短于该秒数的回合不弹，用来压掉快速问答 |
 | `silent` | `false` | 静音弹窗 |
 
